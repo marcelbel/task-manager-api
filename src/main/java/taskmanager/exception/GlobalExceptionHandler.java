@@ -7,6 +7,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import taskmanager.model.TaskPriority;
 import taskmanager.model.TaskStatus;
 
 import java.util.Arrays;
@@ -85,6 +86,13 @@ public class GlobalExceptionHandler {
                     .map(Enum::name)
                     .collect(Collectors.joining(", "));
             return "Allowed values: " + allowedStatuses;
+        }
+
+        if (exception.getRequiredType() == TaskPriority.class) {
+            String allowedPriorities = Arrays.stream(TaskPriority.values())
+                    .map(Enum::name)
+                    .collect(Collectors.joining(", "));
+            return "Allowed values: " + allowedPriorities;
         }
 
         if (exception.getRequiredType() == int.class || exception.getRequiredType() == Integer.class) {

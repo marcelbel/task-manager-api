@@ -1,6 +1,7 @@
 package taskmanager.dto;
 
 import taskmanager.model.Task;
+import taskmanager.model.TaskPriority;
 import taskmanager.model.TaskStatus;
 
 import java.time.LocalDate;
@@ -11,6 +12,7 @@ public record TaskResponse(
         String title,
         String description,
         TaskStatus status,
+        TaskPriority priority,
         LocalDate dueDate,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
@@ -21,6 +23,7 @@ public record TaskResponse(
                 task.getTitle(),
                 task.getDescription(),
                 task.getStatus(),
+                task.getPriority(),
                 task.getDueDate(),
                 task.getCreatedAt(),
                 task.getUpdatedAt()

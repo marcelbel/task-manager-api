@@ -2,6 +2,7 @@ package taskmanager.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import taskmanager.model.TaskPriority;
 import taskmanager.model.TaskStatus;
 
 import java.time.LocalDate;
@@ -15,6 +16,8 @@ public class TaskRequest {
     private String description;
 
     private TaskStatus status;
+
+    private TaskPriority priority;
 
     private LocalDate dueDate;
 
@@ -40,6 +43,14 @@ public class TaskRequest {
 
     public void setStatus(TaskStatus status) {
         this.status = status;
+    }
+
+    public TaskPriority getPriority() {
+        return priority;
+    }
+
+    public void setPriority(TaskPriority priority) {
+        this.priority = priority;
     }
 
     public LocalDate getDueDate() {

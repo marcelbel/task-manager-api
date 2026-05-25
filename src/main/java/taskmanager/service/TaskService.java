@@ -8,6 +8,7 @@ import taskmanager.dto.TaskRequest;
 import taskmanager.exception.InvalidTaskQueryException;
 import taskmanager.exception.TaskNotFoundException;
 import taskmanager.model.Task;
+import taskmanager.model.TaskPriority;
 import taskmanager.model.TaskStatus;
 import taskmanager.repository.TaskRepository;
 import taskmanager.repository.TaskSpecifications;
@@ -24,6 +25,7 @@ public class TaskService {
             "id",
             "title",
             "status",
+            "priority",
             "dueDate",
             "createdAt",
             "updatedAt"
@@ -35,14 +37,15 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
-    public Page<Task> getAllTasks(TaskStatus status, String title, String sortBy, String direction,
-                                  int page, int size) {
+    public Page<Task> getAllTasks(TaskStatus status, TaskPriority priority, String title,
+                                  String sortBy, String direction, int page, int size) {
         validateQueryParameters(sortBy, direction, page, size);
         Sort sort = buildSort(sortBy, direction);
         PageRequest pageRequest = PageRequest.of(page, size, sort);
 
         return taskRepository.findAll(
                 TaskSpecifications.hasStatus(status)
+                        .and(TaskSpecifications.hasPriority(priority))
                         .and(TaskSpecifications.titleContains(title)),
                 pageRequest
         );
@@ -77,6 +80,7 @@ public class TaskService {
         task.setTitle(request.getTitle());
         task.setDescription(request.getDescription());
         task.setStatus(request.getStatus() != null ? request.getStatus() : TaskStatus.TODO);
+        task.setPriority(request.getPriority() != null ? request.getPriority() : TaskPriority.MEDIUM);
         task.setDueDate(request.getDueDate());
     }
 

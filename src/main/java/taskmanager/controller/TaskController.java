@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import taskmanager.dto.PageResponse;
 import taskmanager.dto.TaskRequest;
 import taskmanager.dto.TaskResponse;
+import taskmanager.model.TaskPriority;
 import taskmanager.model.TaskStatus;
 import taskmanager.service.TaskService;
 
@@ -23,13 +24,14 @@ public class TaskController {
 
     @GetMapping({"", "/"})
     public PageResponse<TaskResponse> getAllTasks(@RequestParam(required = false) TaskStatus status,
+                                                  @RequestParam(required = false) TaskPriority priority,
                                                   @RequestParam(required = false) String title,
                                                   @RequestParam(defaultValue = "createdAt") String sortBy,
                                                   @RequestParam(defaultValue = "asc") String direction,
                                                   @RequestParam(defaultValue = "0") int page,
                                                   @RequestParam(defaultValue = "10") int size) {
         return PageResponse.from(
-                taskService.getAllTasks(status, title, sortBy, direction, page, size)
+                taskService.getAllTasks(status, priority, title, sortBy, direction, page, size)
                         .map(TaskResponse::from)
         );
     }

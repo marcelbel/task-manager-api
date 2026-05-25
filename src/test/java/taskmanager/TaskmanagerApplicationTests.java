@@ -8,6 +8,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import taskmanager.model.Task;
+import taskmanager.model.TaskPriority;
 import taskmanager.model.TaskStatus;
 import taskmanager.repository.TaskRepository;
 
@@ -43,7 +44,8 @@ class TaskmanagerApplicationTests {
                 {
                   "title": "Prepare internship application",
                   "description": "Add README and tests",
-                  "status": "IN_PROGRESS"
+                  "status": "IN_PROGRESS",
+                  "priority": "HIGH"
                 }
                 """;
 
@@ -55,6 +57,7 @@ class TaskmanagerApplicationTests {
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.title").value("Prepare internship application"))
                 .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.priority").value("HIGH"))
                 .andExpect(jsonPath("$.createdAt").exists());
     }
 
@@ -98,16 +101,19 @@ class TaskmanagerApplicationTests {
         Task javaTask = new Task();
         javaTask.setTitle("Learn Java");
         javaTask.setStatus(TaskStatus.TODO);
+        javaTask.setPriority(TaskPriority.HIGH);
         taskRepository.save(javaTask);
 
         Task springTask = new Task();
         springTask.setTitle("Learn Spring Boot");
         springTask.setStatus(TaskStatus.IN_PROGRESS);
+        springTask.setPriority(TaskPriority.MEDIUM);
         taskRepository.save(springTask);
 
         Task sqlTask = new Task();
         sqlTask.setTitle("Practice SQL");
         sqlTask.setStatus(TaskStatus.TODO);
+        sqlTask.setPriority(TaskPriority.LOW);
         taskRepository.save(sqlTask);
 
         mockMvc.perform(get("/api/tasks")
@@ -127,6 +133,7 @@ class TaskmanagerApplicationTests {
             Task task = new Task();
             task.setTitle("Task " + i);
             task.setStatus(TaskStatus.TODO);
+            task.setPriority(TaskPriority.MEDIUM);
             taskRepository.save(task);
         }
 
@@ -154,6 +161,37 @@ class TaskmanagerApplicationTests {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Request parameter validation failed"))
                 .andExpect(jsonPath("$.validationErrors.status").value("Allowed values: TODO, IN_PROGRESS, DONE"));
+    }
+
+    @Test
+    void shouldFilterTasksByPriority() throws Exception {
+        Task highPriorityTask = new Task();
+        highPriorityTask.setTitle("Fix production bug");
+        highPriorityTask.setStatus(TaskStatus.TODO);
+        highPriorityTask.setPriority(TaskPriority.HIGH);
+        taskRepository.save(highPriorityTask);
+
+        Task lowPriorityTask = new Task();
+        lowPriorityTask.setTitle("Polish README");
+        lowPriorityTask.setStatus(TaskStatus.TODO);
+        lowPriorityTask.setPriority(TaskPriority.LOW);
+        taskRepository.save(lowPriorityTask);
+
+        mockMvc.perform(get("/api/tasks")
+                        .param("priority", "HIGH"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].title").value("Fix production bug"))
+                .andExpect(jsonPath("$.content[0].priority").value("HIGH"));
+    }
+
+    @Test
+    void shouldReturnBadRequestForInvalidPriority() throws Exception {
+        mockMvc.perform(get("/api/tasks")
+                        .param("priority", "URGENT"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Request parameter validation failed"))
+                .andExpect(jsonPath("$.validationErrors.priority").value("Allowed values: LOW, MEDIUM, HIGH"));
     }
 
     @Test

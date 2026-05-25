@@ -27,6 +27,10 @@ public class Task {
     @Column(nullable = false, length = 20)
     private TaskStatus status = TaskStatus.TODO;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private TaskPriority priority = TaskPriority.MEDIUM;
+
     @Column(name = "due_date")
     private LocalDate dueDate;
 
@@ -43,6 +47,9 @@ public class Task {
         updatedAt = now;
         if (status == null) {
             status = TaskStatus.TODO;
+        }
+        if (priority == null) {
+            priority = TaskPriority.MEDIUM;
         }
     }
 
@@ -81,6 +88,14 @@ public class Task {
 
     public void setStatus(TaskStatus status) {
         this.status = status;
+    }
+
+    public TaskPriority getPriority() {
+        return priority;
+    }
+
+    public void setPriority(TaskPriority priority) {
+        this.priority = priority;
     }
 
     public LocalDate getDueDate() {

@@ -2,6 +2,7 @@ package taskmanager.repository;
 
 import org.springframework.data.jpa.domain.Specification;
 import taskmanager.model.Task;
+import taskmanager.model.TaskPriority;
 import taskmanager.model.TaskStatus;
 
 public final class TaskSpecifications {
@@ -24,6 +25,15 @@ public final class TaskSpecifications {
             }
             String searchPattern = "%" + title.toLowerCase() + "%";
             return criteriaBuilder.like(criteriaBuilder.lower(root.get("title")), searchPattern);
+        };
+    }
+
+    public static Specification<Task> hasPriority(TaskPriority priority) {
+        return (root, query, criteriaBuilder) -> {
+            if (priority == null) {
+                return criteriaBuilder.conjunction();
+            }
+            return criteriaBuilder.equal(root.get("priority"), priority);
         };
     }
 }

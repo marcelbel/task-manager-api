@@ -3,6 +3,7 @@ CREATE TABLE tasks (
     title VARCHAR(100) NOT NULL,
     description VARCHAR(1000),
     status VARCHAR(20) NOT NULL,
+    priority VARCHAR(20) NOT NULL,
     due_date DATE,
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP NOT NULL

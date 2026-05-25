@@ -17,6 +17,7 @@ Small REST API for managing tasks. The project was built as a practical Java/Spr
 
 - Create, read, update and delete tasks
 - Filter tasks by status
+- Filter tasks by priority
 - Search tasks by title
 - Sort tasks by selected fields
 - Paginate task lists
@@ -35,6 +36,7 @@ Small REST API for managing tasks. The project was built as a practical Java/Spr
   "title": "Prepare internship application",
   "description": "Add README and tests",
   "status": "IN_PROGRESS",
+  "priority": "HIGH",
   "dueDate": "2026-07-01",
   "createdAt": "2026-05-25T16:00:00",
   "updatedAt": "2026-05-25T16:00:00"
@@ -46,6 +48,12 @@ Available statuses:
 - `TODO`
 - `IN_PROGRESS`
 - `DONE`
+
+Available priorities:
+
+- `LOW`
+- `MEDIUM`
+- `HIGH`
 
 ## Running locally
 
@@ -106,6 +114,13 @@ WHERE status = 'TODO';
 ```sql
 SELECT *
 FROM tasks
+WHERE priority = 'HIGH'
+ORDER BY due_date ASC;
+```
+
+```sql
+SELECT *
+FROM tasks
 WHERE LOWER(title) LIKE '%spring%'
 ORDER BY due_date ASC;
 ```
@@ -117,7 +132,7 @@ Create a task:
 ```bash
 curl -X POST http://localhost:8080/api/tasks \
   -H "Content-Type: application/json" \
-  -d '{"title":"Prepare internship application","description":"Add README and tests","status":"IN_PROGRESS","dueDate":"2026-07-01"}'
+  -d '{"title":"Prepare internship application","description":"Add README and tests","status":"IN_PROGRESS","priority":"HIGH","dueDate":"2026-07-01"}'
 ```
 
 Get all tasks:
@@ -146,6 +161,12 @@ Filter by status:
 curl "http://localhost:8080/api/tasks?status=TODO"
 ```
 
+Filter by priority:
+
+```bash
+curl "http://localhost:8080/api/tasks?priority=HIGH"
+```
+
 Search by title:
 
 ```bash
@@ -167,7 +188,7 @@ curl "http://localhost:8080/api/tasks?page=0&size=5"
 Combine filters and sorting:
 
 ```bash
-curl "http://localhost:8080/api/tasks?status=TODO&title=java&sortBy=dueDate&direction=asc&page=0&size=5"
+curl "http://localhost:8080/api/tasks?status=TODO&priority=HIGH&title=java&sortBy=dueDate&direction=asc&page=0&size=5"
 ```
 
 Supported sorting fields:
@@ -175,16 +196,31 @@ Supported sorting fields:
 - `id`
 - `title`
 - `status`
+- `priority`
 - `dueDate`
 - `createdAt`
 - `updatedAt`
+
+Invalid query parameters return `400 Bad Request` with validation details:
+
+```json
+{
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Task query validation failed",
+  "path": "/api/tasks",
+  "validationErrors": {
+    "sortBy": "Allowed values: [createdAt, dueDate, id, priority, status, title, updatedAt]"
+  }
+}
+```
 
 Update a task:
 
 ```bash
 curl -X PUT http://localhost:8080/api/tasks/1 \
   -H "Content-Type: application/json" \
-  -d '{"title":"Finish task manager API","description":"Add validation and tests","status":"DONE","dueDate":"2026-07-01"}'
+  -d '{"title":"Finish task manager API","description":"Add validation and tests","status":"DONE","priority":"MEDIUM","dueDate":"2026-07-01"}'
 ```
 
 Delete a task:
