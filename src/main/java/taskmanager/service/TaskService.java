@@ -5,12 +5,15 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import taskmanager.dto.TaskRequest;
+import taskmanager.exception.InvalidTaskQueryException;
 import taskmanager.exception.TaskNotFoundException;
 import taskmanager.model.Task;
 import taskmanager.model.TaskStatus;
 import taskmanager.repository.TaskRepository;
 import taskmanager.repository.TaskSpecifications;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 
 @Service
@@ -34,8 +37,9 @@ public class TaskService {
 
     public Page<Task> getAllTasks(TaskStatus status, String title, String sortBy, String direction,
                                   int page, int size) {
+        validateQueryParameters(sortBy, direction, page, size);
         Sort sort = buildSort(sortBy, direction);
-        PageRequest pageRequest = PageRequest.of(normalizePage(page), normalizeSize(size), sort);
+        PageRequest pageRequest = PageRequest.of(page, size, sort);
 
         return taskRepository.findAll(
                 TaskSpecifications.hasStatus(status)
@@ -78,9 +82,6 @@ public class TaskService {
 
     private Sort buildSort(String sortBy, String direction) {
         String field = sortBy == null || sortBy.isBlank() ? "createdAt" : sortBy;
-        if (!ALLOWED_SORT_FIELDS.contains(field)) {
-            field = "createdAt";
-        }
 
         Sort.Direction sortDirection = "desc".equalsIgnoreCase(direction)
                 ? Sort.Direction.DESC
@@ -89,14 +90,28 @@ public class TaskService {
         return Sort.by(sortDirection, field);
     }
 
-    private int normalizePage(int page) {
-        return Math.max(page, 0);
-    }
+    private void validateQueryParameters(String sortBy, String direction, int page, int size) {
+        Map<String, String> validationErrors = new LinkedHashMap<>();
+        String field = sortBy == null || sortBy.isBlank() ? "createdAt" : sortBy;
 
-    private int normalizeSize(int size) {
-        if (size < 1) {
-            return 10;
+        if (!ALLOWED_SORT_FIELDS.contains(field)) {
+            validationErrors.put("sortBy", "Allowed values: " + ALLOWED_SORT_FIELDS);
         }
-        return Math.min(size, MAX_PAGE_SIZE);
+
+        if (!"asc".equalsIgnoreCase(direction) && !"desc".equalsIgnoreCase(direction)) {
+            validationErrors.put("direction", "Allowed values: asc, desc");
+        }
+
+        if (page < 0) {
+            validationErrors.put("page", "Page must be greater than or equal to 0");
+        }
+
+        if (size < 1 || size > MAX_PAGE_SIZE) {
+            validationErrors.put("size", "Size must be between 1 and " + MAX_PAGE_SIZE);
+        }
+
+        if (!validationErrors.isEmpty()) {
+            throw new InvalidTaskQueryException(validationErrors);
+        }
     }
 }

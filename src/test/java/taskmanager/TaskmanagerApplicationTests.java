@@ -146,4 +146,42 @@ class TaskmanagerApplicationTests {
                 .andExpect(jsonPath("$.first").value(true))
                 .andExpect(jsonPath("$.last").value(false));
     }
+
+    @Test
+    void shouldReturnBadRequestForInvalidStatus() throws Exception {
+        mockMvc.perform(get("/api/tasks")
+                        .param("status", "WRONG"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Request parameter validation failed"))
+                .andExpect(jsonPath("$.validationErrors.status").value("Allowed values: TODO, IN_PROGRESS, DONE"));
+    }
+
+    @Test
+    void shouldReturnBadRequestForInvalidSortBy() throws Exception {
+        mockMvc.perform(get("/api/tasks")
+                        .param("sortBy", "wrongField"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Task query validation failed"))
+                .andExpect(jsonPath("$.validationErrors.sortBy").exists());
+    }
+
+    @Test
+    void shouldReturnBadRequestForInvalidPagination() throws Exception {
+        mockMvc.perform(get("/api/tasks")
+                        .param("page", "-1")
+                        .param("size", "100"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Task query validation failed"))
+                .andExpect(jsonPath("$.validationErrors.page").value("Page must be greater than or equal to 0"))
+                .andExpect(jsonPath("$.validationErrors.size").value("Size must be between 1 and 50"));
+    }
+
+    @Test
+    void shouldReturnBadRequestForInvalidPageType() throws Exception {
+        mockMvc.perform(get("/api/tasks")
+                        .param("page", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Request parameter validation failed"))
+                .andExpect(jsonPath("$.validationErrors.page").value("Value must be a number"));
+    }
 }
